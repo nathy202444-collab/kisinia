@@ -1,0 +1,6 @@
+{
+  "name": "Kisinia Restaurant",
+  "description": "Contemporary Tanzanian dining built around shared platters and warm hospitality across Mlimani City and Goba Dangote in Dar es Salaam.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
