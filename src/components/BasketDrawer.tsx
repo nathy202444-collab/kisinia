@@ -1,10 +1,12 @@
 import React, { useEffect } from 'react';
 import { formatTZS } from '../data/kisiniaData';
+import { Language, TRANSLATIONS, getDishCopy } from '../i18n/translations';
 import { BasketItem } from '../types';
 
 interface BasketDrawerProps {
   open: boolean;
   items: BasketItem[];
+  language: Language;
   onClose: () => void;
   onUpdateQty: (index: number, delta: number) => void;
   onContinueToOrder: () => void;
@@ -14,11 +16,14 @@ interface BasketDrawerProps {
 export const BasketDrawer: React.FC<BasketDrawerProps> = ({
   open,
   items,
+  language,
   onClose,
   onUpdateQty,
   onContinueToOrder,
   onBrowseMenu,
 }) => {
+  const t = TRANSLATIONS[language];
+
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -37,7 +42,7 @@ export const BasketDrawer: React.FC<BasketDrawerProps> = ({
       className="fixed inset-0 z-50 flex justify-end"
       role="dialog"
       aria-modal="true"
-      aria-label="Your Order Basket"
+      aria-label={t.basket.title}
     >
       <div
         className="fixed inset-0 bg-espresso-brown/70 backdrop-blur-xs"
@@ -47,12 +52,12 @@ export const BasketDrawer: React.FC<BasketDrawerProps> = ({
         <div className="flex flex-col min-h-0 flex-1">
           <header className="p-gutter-lg border-b border-light-outline-variant flex items-center justify-between shrink-0">
             <h2 className="font-headline text-headline-md text-light-on-surface">
-              Your Order Basket
+              {t.basket.title}
             </h2>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close basket"
+              aria-label={t.common.close}
               className="w-9 h-9 rounded-full hover:bg-light-surface-container flex items-center justify-center cursor-pointer transition-colors"
             >
               <span className="material-symbols-outlined" aria-hidden="true">
@@ -68,7 +73,7 @@ export const BasketDrawer: React.FC<BasketDrawerProps> = ({
                   shopping_bag
                 </span>
                 <p className="text-body-md text-light-on-surface-variant">
-                  Your basket is empty. Add a platter or dish to start your WhatsApp order.
+                  {t.basket.emptyMessage}
                 </p>
                 <button
                   type="button"
@@ -78,58 +83,63 @@ export const BasketDrawer: React.FC<BasketDrawerProps> = ({
                   }}
                   className="px-5 py-2.5 rounded-sm bg-light-primary text-light-on-primary hover:bg-terracotta text-label-lg cursor-pointer transition-colors"
                 >
-                  EXPLORE OUR MENU
+                  {t.common.exploreMenu}
                 </button>
               </div>
             ) : (
-              items.map((item, idx) => (
-                <div
-                  key={`${item.id}-${idx}`}
-                  className="flex items-start justify-between gap-3 border-b border-light-outline-variant pb-3"
-                >
-                  <div className="min-w-0">
-                    <p className="font-headline text-title-md text-light-on-surface">
-                      {item.name}
-                    </p>
-                    <p className="text-body-sm text-light-on-surface-variant tabular-nums">
-                      {formatTZS(item.price)} × {item.qty}
-                    </p>
-                    {item.notes && (
-                      <p className="text-body-sm text-light-secondary mt-1 italic">
-                        Note: {item.notes}
+              items.map((item, idx) => {
+                const localizedName = getDishCopy(language, item).name;
+                return (
+                  <div
+                    key={`${item.id}-${idx}`}
+                    className="flex items-start justify-between gap-3 border-b border-light-outline-variant pb-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-headline text-title-md text-light-on-surface">
+                        {localizedName}
                       </p>
-                    )}
+                      <p className="text-body-sm text-light-on-surface-variant tabular-nums">
+                        {formatTZS(item.price)} × {item.qty}
+                      </p>
+                      {item.notes && (
+                        <p className="text-body-sm text-light-secondary mt-1 italic">
+                          {t.basket.notePrefix} {item.notes}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => onUpdateQty(idx, -1)}
+                        aria-label={`${t.modal.decreaseQty}: ${localizedName}`}
+                        className="w-7 h-7 rounded-sm border border-light-outline-variant hover:bg-light-surface-container cursor-pointer flex items-center justify-center"
+                      >
+                        -
+                      </button>
+                      <span className="tabular-nums text-body-sm w-5 text-center">
+                        {item.qty}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onUpdateQty(idx, 1)}
+                        aria-label={`${t.modal.increaseQty}: ${localizedName}`}
+                        className="w-7 h-7 rounded-sm border border-light-outline-variant hover:bg-light-surface-container cursor-pointer flex items-center justify-center"
+                      >
+                        +
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => onUpdateQty(idx, -1)}
-                      aria-label={`Decrease quantity of ${item.name}`}
-                      className="w-7 h-7 rounded-sm border border-light-outline-variant hover:bg-light-surface-container cursor-pointer flex items-center justify-center"
-                    >
-                      -
-                    </button>
-                    <span className="tabular-nums text-body-sm w-5 text-center">
-                      {item.qty}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onUpdateQty(idx, 1)}
-                      aria-label={`Increase quantity of ${item.name}`}
-                      className="w-7 h-7 rounded-sm border border-light-outline-variant hover:bg-light-surface-container cursor-pointer flex items-center justify-center"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
 
         <footer className="p-gutter-lg border-t border-light-outline-variant bg-light-surface flex flex-col gap-gutter-md shrink-0">
           <div className="flex items-center justify-between">
-            <span className="text-body-md text-light-on-surface-variant">Sample Subtotal</span>
+            <span className="text-body-md text-light-on-surface-variant">
+              {t.basket.subtotal}
+            </span>
             <span className="font-headline text-title-lg text-light-on-surface tabular-nums">
               {formatTZS(subtotal)}
             </span>
@@ -142,7 +152,7 @@ export const BasketDrawer: React.FC<BasketDrawerProps> = ({
             }}
             className="w-full py-3 rounded-sm bg-light-primary text-light-on-primary hover:bg-terracotta text-center font-body text-label-lg cursor-pointer transition-colors"
           >
-            CONTINUE TO ORDER DETAILS
+            {t.basket.continueOrder}
           </button>
         </footer>
       </div>

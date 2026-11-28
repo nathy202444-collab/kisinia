@@ -1,15 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { ResilientImage } from '../components/ResilientImage';
 import { GALLERY_PHOTOS } from '../data/kisiniaData';
+import { Language, TRANSLATIONS } from '../i18n/translations';
 import { GalleryPhoto, PageRoute } from '../types';
 
 interface GalleryPageProps {
+  language: Language;
   onNavigate: (page: PageRoute) => void;
 }
 
-export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
+export const GalleryPage: React.FC<GalleryPageProps> = ({ language, onNavigate }) => {
   const [filter, setFilter] = useState<'all' | 'platters' | 'dining' | 'kitchen'>('all');
   const [activePhoto, setActivePhoto] = useState<GalleryPhoto | null>(null);
+  const t = TRANSLATIONS[language];
 
   const visiblePhotos = useMemo(() => {
     if (filter === 'all') return GALLERY_PHOTOS;
@@ -26,10 +29,10 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
               @kisiniarestaurant
             </span>
             <h1 className="font-headline text-display-md text-warm-white">
-              MORE THAN A MEAL. IT&apos;S A MOMENT.
+              {t.galleryPage.title}
             </h1>
             <p className="font-body text-body-lg text-warm-cream/85">
-              Scenes from our dining rooms, charcoal grills, and shared platters in Mlimani City and Goba Dangote.
+              {t.galleryPage.subtitle}
             </p>
           </div>
 
@@ -42,7 +45,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               photo_camera
             </span>
-            <span className="font-body text-label-lg">FOLLOW ON INSTAGRAM</span>
+            <span className="font-body text-label-lg">{t.galleryPage.followOnIg}</span>
           </a>
         </div>
       </section>
@@ -52,10 +55,10 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
         <div className="max-w-7xl mx-auto px-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
           <div className="flex flex-wrap gap-2">
             {[
-              { id: 'all', label: 'All Moments' },
-              { id: 'platters', label: 'Platters & Food' },
-              { id: 'dining', label: 'Dining & Atmosphere' },
-              { id: 'kitchen', label: 'Kitchen & Fire' },
+              { id: 'all', label: t.galleryPage.tabs.all },
+              { id: 'platters', label: t.galleryPage.tabs.platters },
+              { id: 'dining', label: t.galleryPage.tabs.dining },
+              { id: 'kitchen', label: t.galleryPage.tabs.kitchen },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -79,7 +82,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
             onClick={() => onNavigate('order')}
             className="px-5 py-2 rounded-sm bg-light-primary text-light-on-primary hover:bg-terracotta text-label-lg cursor-pointer transition-colors whitespace-nowrap"
           >
-            ORDER A PLATTER
+            {t.galleryPage.orderPlatter}
           </button>
         </div>
       </section>
@@ -87,31 +90,38 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
       {/* Photo Grid */}
       <section className="py-section max-w-7xl mx-auto px-gutter-lg">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
-          {visiblePhotos.map((photo) => (
-            <button
-              key={photo.id}
-              type="button"
-              onClick={() => setActivePhoto(photo)}
-              className="group text-left flex flex-col border-b border-light-outline-variant pb-gutter-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-primary"
-            >
-              <div className="aspect-[4/3] w-full overflow-hidden bg-light-surface-container mb-gutter-sm">
-                <ResilientImage
-                  src={photo.image}
-                  alt={photo.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              </div>
-              <span className="font-body text-label-md text-light-primary uppercase tracking-wider">
-                {photo.categoryLabel}
-              </span>
-              <h2 className="font-headline text-title-lg text-light-on-surface mt-1 group-hover:text-light-primary transition-colors">
-                {photo.title}
-              </h2>
-              <p className="font-body text-body-sm text-light-on-surface-variant mt-1">
-                {photo.caption}
-              </p>
-            </button>
-          ))}
+          {visiblePhotos.map((photo) => {
+            const localized = t.galleryCaptions[photo.id] || {
+              title: photo.title,
+              categoryLabel: photo.categoryLabel,
+              caption: photo.caption,
+            };
+            return (
+              <button
+                key={photo.id}
+                type="button"
+                onClick={() => setActivePhoto(photo)}
+                className="group text-left flex flex-col border-b border-light-outline-variant pb-gutter-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-primary"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden bg-light-surface-container mb-gutter-sm">
+                  <ResilientImage
+                    src={photo.image}
+                    alt={localized.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <span className="font-body text-label-md text-light-primary uppercase tracking-wider">
+                  {localized.categoryLabel}
+                </span>
+                <h2 className="font-headline text-title-lg text-light-on-surface mt-1 group-hover:text-light-primary transition-colors">
+                  {localized.title}
+                </h2>
+                <p className="font-body text-body-sm text-light-on-surface-variant mt-1">
+                  {localized.caption}
+                </p>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -121,7 +131,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          aria-label={activePhoto.title}
+          aria-label={t.galleryCaptions[activePhoto.id]?.title || activePhoto.title}
         >
           <div
             className="fixed inset-0 bg-espresso-brown/85 backdrop-blur-xs"
@@ -131,13 +141,13 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
             <div className="relative">
               <ResilientImage
                 src={activePhoto.image}
-                alt={activePhoto.title}
+                alt={t.galleryCaptions[activePhoto.id]?.title || activePhoto.title}
                 className="w-full max-h-[70vh] object-cover"
               />
               <button
                 type="button"
                 onClick={() => setActivePhoto(null)}
-                aria-label="Close photo"
+                aria-label={t.common.close}
                 className="absolute top-3 right-3 w-10 h-10 rounded-full bg-espresso-brown/85 text-warm-white flex items-center justify-center cursor-pointer hover:bg-espresso-brown"
               >
                 <span className="material-symbols-outlined" aria-hidden="true">
@@ -147,13 +157,13 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
             </div>
             <div className="p-gutter-lg">
               <span className="font-body text-label-md text-light-primary uppercase tracking-wider">
-                {activePhoto.categoryLabel}
+                {t.galleryCaptions[activePhoto.id]?.categoryLabel || activePhoto.categoryLabel}
               </span>
               <h3 className="font-headline text-headline-md text-light-on-surface mt-1">
-                {activePhoto.title}
+                {t.galleryCaptions[activePhoto.id]?.title || activePhoto.title}
               </h3>
               <p className="font-body text-body-md text-light-on-surface-variant mt-1">
-                {activePhoto.caption}
+                {t.galleryCaptions[activePhoto.id]?.caption || activePhoto.caption}
               </p>
             </div>
           </div>

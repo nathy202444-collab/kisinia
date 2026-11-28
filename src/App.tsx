@@ -4,6 +4,7 @@ import { DishModal } from './components/DishModal';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { INITIAL_MENU_ITEMS, KISINIA_IMAGES } from './data/kisiniaData';
+import { Language } from './i18n/translations';
 import { AdminPortalPage } from './pages/AdminPortalPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { HomePage } from './pages/HomePage';
@@ -26,6 +27,7 @@ const STORAGE_KEYS = {
   menu: 'kisinia_menu_v1',
   orders: 'kisinia_orders_v1',
   reservations: 'kisinia_reservations_v1',
+  language: 'kisinia_lang_v1',
 };
 
 const DEFAULT_BASKET: BasketItem[] = [
@@ -61,6 +63,10 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<PageRoute>('home');
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
   const [selectedBranch, setSelectedBranch] = useState<BranchId>('mlimani');
+  const [language, setLanguage] = useState<Language>(() => {
+    const saved = loadFromStorage<string>(STORAGE_KEYS.language, 'en');
+    return saved === 'sw' ? 'sw' : 'en';
+  });
 
   const [menuItems, setMenuItems] = useState<MenuItem[]>(() =>
     loadFromStorage<MenuItem[]>(STORAGE_KEYS.menu, INITIAL_MENU_ITEMS)
@@ -77,6 +83,15 @@ export default function App() {
 
   const [activeModalDish, setActiveModalDish] = useState<MenuItem | null>(null);
   const [basketDrawerOpen, setBasketDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    try {
+      localStorage.setItem(STORAGE_KEYS.language, JSON.stringify(language));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [language]);
 
   useEffect(() => {
     try {
@@ -232,6 +247,8 @@ export default function App() {
       <Header
         currentPage={currentPage}
         basketCount={basketCount}
+        language={language}
+        onChangeLanguage={setLanguage}
         onNavigate={handleNavigate}
         onOpenBasket={() => setBasketDrawerOpen(true)}
       />
@@ -240,6 +257,7 @@ export default function App() {
         {currentPage === 'home' && (
           <HomePage
             menuItems={menuItems}
+            language={language}
             onNavigate={handleNavigate}
             onOpenDishModal={setActiveModalDish}
           />
@@ -248,6 +266,7 @@ export default function App() {
         {currentPage === 'menu' && (
           <MenuPage
             menuItems={menuItems}
+            language={language}
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
             onOpenDishModal={setActiveModalDish}
@@ -256,12 +275,17 @@ export default function App() {
           />
         )}
 
-        {currentPage === 'story' && <StoryPage onNavigate={handleNavigate} />}
+        {currentPage === 'story' && (
+          <StoryPage language={language} onNavigate={handleNavigate} />
+        )}
 
-        {currentPage === 'gallery' && <GalleryPage onNavigate={handleNavigate} />}
+        {currentPage === 'gallery' && (
+          <GalleryPage language={language} onNavigate={handleNavigate} />
+        )}
 
         {currentPage === 'locations' && (
           <LocationsPage
+            language={language}
             selectedBranch={selectedBranch}
             onSelectBranch={setSelectedBranch}
             onNavigate={handleNavigate}
@@ -273,6 +297,7 @@ export default function App() {
           <OrderPage
             basket={basket}
             menuItems={menuItems}
+            language={language}
             selectedBranch={selectedBranch}
             onSelectBranch={setSelectedBranch}
             onUpdateQty={handleUpdateQty}
@@ -288,6 +313,7 @@ export default function App() {
             menuItems={menuItems}
             orders={orders}
             reservations={reservations}
+            language={language}
             onToggleAvailable={(id) =>
               setMenuItems((prev) =>
                 prev.map((m) =>
@@ -323,10 +349,15 @@ export default function App() {
         )}
       </main>
 
-      <Footer onNavigate={handleNavigate} />
+      <Footer
+        language={language}
+        onChangeLanguage={setLanguage}
+        onNavigate={handleNavigate}
+      />
 
       <DishModal
         dish={activeModalDish}
+        language={language}
         onClose={() => setActiveModalDish(null)}
         onAddToBasket={handleAddToBasket}
       />
@@ -334,6 +365,7 @@ export default function App() {
       <BasketDrawer
         open={basketDrawerOpen}
         items={basket}
+        language={language}
         onClose={() => setBasketDrawerOpen(false)}
         onUpdateQty={handleUpdateQty}
         onContinueToOrder={() => handleNavigate('order')}

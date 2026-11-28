@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { ResilientImage } from '../components/ResilientImage';
 import { MENU_CATEGORIES, formatTZS } from '../data/kisiniaData';
+import { Language, TRANSLATIONS, getDishCopy } from '../i18n/translations';
 import { CategoryId, MenuItem, PageRoute } from '../types';
 
 interface MenuPageProps {
   menuItems: MenuItem[];
+  language: Language;
   selectedCategory: CategoryId;
   onSelectCategory: (cat: CategoryId) => void;
   onOpenDishModal: (dish: MenuItem) => void;
@@ -14,6 +16,7 @@ interface MenuPageProps {
 
 export const MenuPage: React.FC<MenuPageProps> = ({
   menuItems,
+  language,
   selectedCategory,
   onSelectCategory,
   onOpenDishModal,
@@ -23,6 +26,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [specialsOnly, setSpecialsOnly] = useState(false);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
+  const t = TRANSLATIONS[language];
 
   const filteredItems = useMemo(() => {
     return menuItems.filter((item) => {
@@ -30,13 +34,15 @@ export const MenuPage: React.FC<MenuPageProps> = ({
         selectedCategory === 'all' || item.category === selectedCategory;
       const matchesSpecial = !specialsOnly || item.isSpecial;
       const q = searchQuery.trim().toLowerCase();
+      const copy = getDishCopy(language, item);
       const matchesQuery =
         !q ||
-        item.name.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q);
+        copy.name.toLowerCase().includes(q) ||
+        copy.description.toLowerCase().includes(q) ||
+        item.name.toLowerCase().includes(q);
       return matchesCat && matchesSpecial && matchesQuery;
     });
-  }, [menuItems, selectedCategory, specialsOnly, searchQuery]);
+  }, [menuItems, language, selectedCategory, specialsOnly, searchQuery]);
 
   const handleQuickAdd = (dish: MenuItem) => {
     onQuickAdd(dish);
@@ -53,13 +59,13 @@ export const MenuPage: React.FC<MenuPageProps> = ({
         <div className="max-w-7xl mx-auto px-gutter-lg flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
           <div className="flex flex-col gap-gutter-xs max-w-2xl">
             <span className="font-body text-label-md text-soft-blush uppercase tracking-widest">
-              Kisinia Kitchen · Dar es Salaam
+              {t.menuPage.eyebrow}
             </span>
             <h1 className="font-headline text-display-md text-warm-white">
-              OUR MENU &amp; SHARED PLATTERS
+              {t.menuPage.title}
             </h1>
             <p className="font-body text-body-lg text-warm-cream/85">
-              Charcoal-grilled goat, generous shared platters, coastal spiced pilau, and chilled tropical coolers prepared fresh daily across Mlimani and Goba.
+              {t.menuPage.subtitle}
             </p>
           </div>
           <button
@@ -70,7 +76,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               chat
             </span>
-            <span className="font-body text-label-lg">GO TO WHATSAPP ORDER</span>
+            <span className="font-body text-label-lg">{t.menuPage.goToWhatsapp}</span>
           </button>
         </div>
       </section>
@@ -90,7 +96,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                   : 'bg-light-background text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-high'
               }`}
             >
-              All Dishes
+              {t.menuPage.allDishes}
             </button>
             {MENU_CATEGORIES.map((cat) => (
               <button
@@ -105,14 +111,14 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                     : 'bg-light-background text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-high'
                 }`}
               >
-                {cat.name}
+                {t.categories[cat.id].name}
               </button>
             ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-gutter-sm">
             <label className="relative flex-1 sm:w-64">
-              <span className="sr-only">Search dishes</span>
+              <span className="sr-only">{t.menuPage.searchPlaceholder}</span>
               <span
                 className="material-symbols-outlined text-light-outline absolute left-3 top-1/2 -translate-y-1/2 text-title-md"
                 aria-hidden="true"
@@ -123,7 +129,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search platters, pilau, mbuzi..."
+                placeholder={t.menuPage.searchPlaceholder}
                 className="w-full pl-10 pr-3 py-2 rounded-sm border border-light-outline-variant bg-light-background text-body-md text-light-on-surface focus:outline-2 focus:outline-light-primary"
               />
             </label>
@@ -138,7 +144,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                   : 'bg-light-background text-light-on-surface border-light-outline-variant hover:bg-light-surface-container-high'
               }`}
             >
-              Today&apos;s Specials
+              {t.menuPage.todaysSpecialsToggle}
             </button>
           </div>
         </div>
@@ -149,10 +155,10 @@ export const MenuPage: React.FC<MenuPageProps> = ({
         {filteredItems.length === 0 ? (
           <div className="py-16 text-center border border-light-outline-variant bg-light-surface rounded-sm p-gutter-xl">
             <p className="font-headline text-headline-md text-light-on-surface">
-              No dishes matched your filter
+              {t.menuPage.emptyTitle}
             </p>
             <p className="font-body text-body-md text-light-on-surface-variant mt-2">
-              Try clearing your search or switching back to all menu categories.
+              {t.menuPage.emptySubtitle}
             </p>
             <button
               type="button"
@@ -163,14 +169,14 @@ export const MenuPage: React.FC<MenuPageProps> = ({
               }}
               className="mt-6 px-6 py-2.5 rounded-sm bg-light-primary text-light-on-primary hover:bg-terracotta text-label-lg cursor-pointer"
             >
-              RESET FILTERS
+              {t.menuPage.resetFilters}
             </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-xl items-stretch">
             {filteredItems.map((dish) => {
-              const categoryLabel =
-                MENU_CATEGORIES.find((c) => c.id === dish.category)?.name || '';
+              const categoryLabel = t.categories[dish.category].name;
+              const copy = getDishCopy(language, dish);
               return (
                 <article
                   key={dish.id}
@@ -180,19 +186,19 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                     <div className="relative aspect-[4/3] overflow-hidden mb-gutter-md bg-light-surface-container">
                       <ResilientImage
                         src={dish.image}
-                        alt={dish.name}
+                        alt={copy.name}
                         className={`w-full h-full object-cover transition-transform duration-500 ${
                           dish.availableToday ? 'hover:scale-105' : 'grayscale opacity-65'
                         }`}
                       />
                       {dish.isSpecial && dish.availableToday && (
                         <span className="absolute top-3 left-3 px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary font-body text-label-md uppercase">
-                          TODAY&apos;S SPECIAL
+                          {t.common.todaysSpecialBadge}
                         </span>
                       )}
                       {!dish.availableToday && (
                         <span className="absolute top-3 left-3 px-2.5 py-1 rounded-sm bg-espresso-brown text-warm-white font-body text-label-md uppercase">
-                          SOLD OUT TODAY
+                          {t.common.soldOutToday}
                         </span>
                       )}
                     </div>
@@ -200,12 +206,12 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                     <div className="flex items-center gap-2 text-body-sm text-light-secondary mb-1">
                       <span>{categoryLabel}</span>
                       <span aria-hidden="true">·</span>
-                      <span>{dish.servingInfo}</span>
+                      <span>{copy.servingInfo}</span>
                     </div>
 
                     <div className="flex items-baseline justify-between gap-gutter-sm">
                       <h2 className="font-headline text-title-lg text-light-on-surface">
-                        {dish.name}
+                        {copy.name}
                       </h2>
                       <span className="font-body text-title-md text-light-primary tabular-nums shrink-0">
                         {formatTZS(dish.price)}
@@ -213,14 +219,15 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                     </div>
 
                     <p className="font-body text-body-sm text-light-on-surface-variant mt-2">
-                      {dish.description}
+                      {copy.description}
                     </p>
                   </div>
 
                   <footer className="pt-gutter-md flex items-center justify-between gap-gutter-sm">
                     <span className="font-body text-body-sm text-light-on-surface-variant">
-                      {dish.spiceLevel ? `Spice: ${dish.spiceLevel} · ` : ''}
-                      ~{dish.prepMinutes}m prep
+                      {dish.spiceLevel ? `${t.common.spicePrefix}: ${dish.spiceLevel} · ` : ''}
+                      ~{dish.prepMinutes}
+                      {t.common.minutesShort} {t.common.prepPrefix}
                     </span>
 
                     <div className="flex items-center gap-2">
@@ -230,7 +237,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                         onClick={() => handleQuickAdd(dish)}
                         className="px-3.5 py-2 rounded-sm border border-light-outline text-light-on-surface hover:bg-light-surface-container disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer text-label-lg whitespace-nowrap"
                       >
-                        {justAddedId === dish.id ? 'Added' : '+ Quick Add'}
+                        {justAddedId === dish.id ? t.common.added : t.common.quickAdd}
                       </button>
                       <button
                         type="button"
@@ -238,7 +245,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                         onClick={() => onOpenDishModal(dish)}
                         className="px-4 py-2 rounded-sm bg-light-primary text-light-on-primary hover:bg-terracotta disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer text-label-lg whitespace-nowrap"
                       >
-                        Order
+                        {t.common.order}
                       </button>
                     </div>
                   </footer>

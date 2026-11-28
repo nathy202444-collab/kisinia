@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { KISINIA_IMAGES, MENU_CATEGORIES, formatTZS } from '../data/kisiniaData';
+import { Language, TRANSLATIONS, getDishCopy } from '../i18n/translations';
 import { CategoryId, MenuItem, OrderRecord, ReservationRecord } from '../types';
 
 interface AdminPortalPageProps {
   menuItems: MenuItem[];
   orders: OrderRecord[];
   reservations: ReservationRecord[];
+  language: Language;
   onToggleAvailable: (id: string) => void;
   onToggleSpecial: (id: string) => void;
   onUpdatePrice: (id: string, newPrice: number) => void;
@@ -18,6 +20,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
   menuItems,
   orders,
   reservations,
+  language,
   onToggleAvailable,
   onToggleSpecial,
   onUpdatePrice,
@@ -25,6 +28,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
   onUpdateOrderStatus,
   onResetMenu,
 }) => {
+  const t = TRANSLATIONS[language];
   const [activeTab, setActiveTab] = useState<'menu' | 'orders' | 'reservations'>('menu');
   const [newName, setNewName] = useState('');
   const [newCategory, setNewCategory] = useState<Exclude<CategoryId, 'all'>>('platters');
@@ -65,18 +69,21 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
         <div className="max-w-7xl mx-auto px-gutter-lg flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
           <div>
             <span className="font-body text-label-md text-soft-blush uppercase tracking-widest">
-              Kisinia Operations · Staff Portal
+              {t.adminPage.eyebrow}
             </span>
             <h1 className="font-headline text-display-md text-warm-white mt-1">
-              MENU, ORDERS &amp; TABLE REQUESTS
+              {t.adminPage.title}
             </h1>
           </div>
 
           <div className="flex flex-wrap gap-2">
             {[
-              { id: 'menu', label: `Menu Catalog (${menuItems.length})` },
-              { id: 'orders', label: `Orders (${orders.length})` },
-              { id: 'reservations', label: `Reservations (${reservations.length})` },
+              { id: 'menu', label: `${t.adminPage.tabMenu} (${menuItems.length})` },
+              { id: 'orders', label: `${t.adminPage.tabOrders} (${orders.length})` },
+              {
+                id: 'reservations',
+                label: `${t.adminPage.tabReservations} (${reservations.length})`,
+              },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -100,14 +107,14 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
           <div className="flex flex-col gap-gutter-xl">
             <div className="flex flex-wrap items-center justify-between gap-gutter-md">
               <p className="text-body-md text-light-on-surface-variant">
-                Changes made here update the live menu, homepage specials, and WhatsApp order builder immediately.
+                {t.adminPage.menuHint}
               </p>
               <button
                 type="button"
                 onClick={onResetMenu}
                 className="px-4 py-2 rounded-sm border border-light-outline text-label-lg text-light-on-surface hover:bg-light-surface-container cursor-pointer"
               >
-                Reset Sample Menu
+                {t.adminPage.resetMenu}
               </button>
             </div>
 
@@ -115,69 +122,72 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-light-outline-variant bg-light-surface text-label-md text-light-on-surface-variant uppercase">
-                    <th className="py-3 px-4">Dish</th>
-                    <th className="py-3 px-4">Category</th>
-                    <th className="py-3 px-4">Price (TZS)</th>
-                    <th className="py-3 px-4">Today&apos;s Special</th>
-                    <th className="py-3 px-4">Available Today</th>
+                    <th className="py-3 px-4">{t.adminPage.colDish}</th>
+                    <th className="py-3 px-4">{t.adminPage.colCategory}</th>
+                    <th className="py-3 px-4">{t.adminPage.colPrice}</th>
+                    <th className="py-3 px-4">{t.adminPage.colSpecial}</th>
+                    <th className="py-3 px-4">{t.adminPage.colAvailable}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-light-outline-variant text-body-sm">
-                  {menuItems.map((item) => (
-                    <tr key={item.id} className="hover:bg-light-surface-container-low">
-                      <td className="py-3 px-4">
-                        <p className="font-headline text-title-md text-light-on-surface">
-                          {item.name}
-                        </p>
-                        <p className="text-light-on-surface-variant">{item.servingInfo}</p>
-                      </td>
-                      <td className="py-3 px-4 capitalize text-light-on-surface-variant">
-                        {MENU_CATEGORIES.find((c) => c.id === item.category)?.name}
-                      </td>
-                      <td className="py-3 px-4">
-                        <input
-                          type="number"
-                          min={1000}
-                          step={500}
-                          aria-label={`Price for ${item.name}`}
-                          value={item.price}
-                          onChange={(e) =>
-                            onUpdatePrice(
-                              item.id,
-                              Math.max(1000, Number(e.target.value) || item.price)
-                            )
-                          }
-                          className="w-32 rounded-sm border border-light-outline-variant bg-light-background px-2.5 py-1.5 tabular-nums font-mono text-mono-sm"
-                        />
-                      </td>
-                      <td className="py-3 px-4">
-                        <button
-                          type="button"
-                          onClick={() => onToggleSpecial(item.id)}
-                          className={`px-3 py-1 rounded-sm text-label-md cursor-pointer ${
-                            item.isSpecial
-                              ? 'bg-light-primary text-light-on-primary'
-                              : 'border border-light-outline-variant text-light-on-surface-variant'
-                          }`}
-                        >
-                          {item.isSpecial ? 'Featured' : 'Standard'}
-                        </button>
-                      </td>
-                      <td className="py-3 px-4">
-                        <button
-                          type="button"
-                          onClick={() => onToggleAvailable(item.id)}
-                          className={`px-3 py-1 rounded-sm text-label-md cursor-pointer ${
-                            item.availableToday
-                              ? 'bg-success text-on-success'
-                              : 'bg-light-error-container text-light-on-error-container'
-                          }`}
-                        >
-                          {item.availableToday ? 'In Stock' : 'Sold Out'}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                  {menuItems.map((item) => {
+                    const copy = getDishCopy(language, item);
+                    return (
+                      <tr key={item.id} className="hover:bg-light-surface-container-low">
+                        <td className="py-3 px-4">
+                          <p className="font-headline text-title-md text-light-on-surface">
+                            {copy.name}
+                          </p>
+                          <p className="text-light-on-surface-variant">{copy.servingInfo}</p>
+                        </td>
+                        <td className="py-3 px-4 text-light-on-surface-variant">
+                          {t.categories[item.category].name}
+                        </td>
+                        <td className="py-3 px-4">
+                          <input
+                            type="number"
+                            min={1000}
+                            step={500}
+                            aria-label={`Price for ${copy.name}`}
+                            value={item.price}
+                            onChange={(e) =>
+                              onUpdatePrice(
+                                item.id,
+                                Math.max(1000, Number(e.target.value) || item.price)
+                              )
+                            }
+                            className="w-32 rounded-sm border border-light-outline-variant bg-light-background px-2.5 py-1.5 tabular-nums font-mono text-mono-sm"
+                          />
+                        </td>
+                        <td className="py-3 px-4">
+                          <button
+                            type="button"
+                            onClick={() => onToggleSpecial(item.id)}
+                            className={`px-3 py-1 rounded-sm text-label-md cursor-pointer ${
+                              item.isSpecial
+                                ? 'bg-light-primary text-light-on-primary'
+                                : 'border border-light-outline-variant text-light-on-surface-variant'
+                            }`}
+                          >
+                            {item.isSpecial ? t.adminPage.featured : t.adminPage.standard}
+                          </button>
+                        </td>
+                        <td className="py-3 px-4">
+                          <button
+                            type="button"
+                            onClick={() => onToggleAvailable(item.id)}
+                            className={`px-3 py-1 rounded-sm text-label-md cursor-pointer ${
+                              item.availableToday
+                                ? 'bg-success text-on-success'
+                                : 'bg-light-error-container text-light-on-error-container'
+                            }`}
+                          >
+                            {item.availableToday ? t.adminPage.inStock : t.adminPage.soldOut}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -188,7 +198,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
               className="bg-light-surface border border-light-outline-variant rounded-sm p-gutter-lg flex flex-col gap-gutter-md"
             >
               <h2 className="font-headline text-headline-sm text-light-on-surface">
-                Add New Menu Item
+                {t.adminPage.addDishHeading}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
                 <input
@@ -196,7 +206,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
                   required
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  placeholder="Dish name"
+                  placeholder={t.adminPage.dishNamePlaceholder}
                   className="rounded-sm border border-light-outline-variant bg-light-background px-3 py-2 text-body-md"
                 />
                 <select
@@ -208,7 +218,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
                 >
                   {MENU_CATEGORIES.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name}
+                      {t.categories[c.id].name}
                     </option>
                   ))}
                 </select>
@@ -219,14 +229,14 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
                   step={500}
                   value={newPrice}
                   onChange={(e) => setNewPrice(e.target.value)}
-                  placeholder="Price in TZS"
+                  placeholder={t.adminPage.pricePlaceholder}
                   className="rounded-sm border border-light-outline-variant bg-light-background px-3 py-2 text-body-md tabular-nums"
                 />
                 <input
                   type="text"
                   value={newServing}
                   onChange={(e) => setNewServing(e.target.value)}
-                  placeholder="Serving size (e.g. Serves 2)"
+                  placeholder={t.adminPage.servingPlaceholder}
                   className="rounded-sm border border-light-outline-variant bg-light-background px-3 py-2 text-body-md"
                 />
               </div>
@@ -235,14 +245,14 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
                   type="text"
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
-                  placeholder="Short dish description..."
+                  placeholder={t.adminPage.descPlaceholder}
                   className="flex-1 rounded-sm border border-light-outline-variant bg-light-background px-3 py-2 text-body-md"
                 />
                 <button
                   type="submit"
                   className="px-6 py-2 rounded-sm bg-light-primary text-light-on-primary hover:bg-terracotta text-label-lg cursor-pointer whitespace-nowrap"
                 >
-                  ADD DISH TO MENU
+                  {t.adminPage.addDishButton}
                 </button>
               </div>
             </form>
@@ -254,10 +264,10 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
             {orders.length === 0 ? (
               <div className="border border-light-outline-variant bg-light-surface rounded-sm p-gutter-xl text-center">
                 <p className="font-headline text-title-lg text-light-on-surface">
-                  No logged orders yet
+                  {t.adminPage.noOrdersTitle}
                 </p>
                 <p className="text-body-md text-light-on-surface-variant mt-1">
-                  Orders submitted through the Order Now page appear here for kitchen tracking.
+                  {t.adminPage.noOrdersSubtitle}
                 </p>
               </div>
             ) : (
@@ -272,19 +282,22 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
                       <span>·</span>
                       <span>{order.branchId === 'mlimani' ? 'Mlimani' : 'Goba'}</span>
                       <span>·</span>
-                      <span>{order.fulfillment}</span>
+                      <span>{t.orderPage.fulfillmentModes[order.fulfillment]}</span>
                     </div>
                     <h2 className="font-headline text-title-lg text-light-on-surface">
                       {order.customerName} ({order.customerPhone})
                     </h2>
                     <p className="text-body-sm text-light-on-surface-variant">
-                      {order.items.map((i) => `${i.qty}× ${i.name}`).join(', ')} —{' '}
+                      {order.items
+                        .map((i) => `${i.qty}× ${getDishCopy(language, i).name}`)
+                        .join(', ')}{' '}
+                      —{' '}
                       <strong className="text-light-on-surface tabular-nums">
                         {formatTZS(order.subtotal)}
                       </strong>
                     </p>
                     <p className="text-body-sm text-light-on-surface-variant">
-                      {order.addressOrTable} · {order.paymentMethod}
+                      {order.addressOrTable} · {t.orderPage.paymentOptions[order.paymentMethod]}
                     </p>
                   </div>
 
@@ -296,10 +309,10 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
                     }
                     className="rounded-sm border border-light-outline-variant bg-light-background px-3 py-2 text-label-lg self-start md:self-auto"
                   >
-                    <option value="Pending">Pending</option>
-                    <option value="Preparing">Preparing</option>
-                    <option value="Ready">Ready</option>
-                    <option value="Completed">Completed</option>
+                    <option value="Pending">{t.adminPage.statuses.Pending}</option>
+                    <option value="Preparing">{t.adminPage.statuses.Preparing}</option>
+                    <option value="Ready">{t.adminPage.statuses.Ready}</option>
+                    <option value="Completed">{t.adminPage.statuses.Completed}</option>
                   </select>
                 </article>
               ))
@@ -312,10 +325,10 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
             {reservations.length === 0 ? (
               <div className="border border-light-outline-variant bg-light-surface rounded-sm p-gutter-xl text-center">
                 <p className="font-headline text-title-lg text-light-on-surface">
-                  No table requests yet
+                  {t.adminPage.noResTitle}
                 </p>
                 <p className="text-body-md text-light-on-surface-variant mt-1">
-                  Table bookings submitted on the Locations &amp; Contact page appear here.
+                  {t.adminPage.noResSubtitle}
                 </p>
               </div>
             ) : (
@@ -330,15 +343,15 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
                     <span>{res.branchId === 'mlimani' ? 'Mlimani' : 'Goba'}</span>
                     <span>·</span>
                     <span>
-                      {res.date} at {res.time}
+                      {res.date} {res.time}
                     </span>
                   </div>
                   <h2 className="font-headline text-title-lg text-light-on-surface">
-                    {res.name} — {res.guests} Guests ({res.occasion})
+                    {res.name} — {res.guests} {t.adminPage.guestsLabel} ({res.occasion})
                   </h2>
                   <p className="text-body-sm text-light-on-surface-variant">
-                    Phone: {res.phone}
-                    {res.notes ? ` · Notes: ${res.notes}` : ''}
+                    {t.orderPage.waPhone}: {res.phone}
+                    {res.notes ? ` · ${t.basket.notePrefix} ${res.notes}` : ''}
                   </p>
                 </article>
               ))

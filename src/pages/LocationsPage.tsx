@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { ResilientImage } from '../components/ResilientImage';
 import { BRANCHES } from '../data/kisiniaData';
+import { Language, TRANSLATIONS } from '../i18n/translations';
 import { BranchId, PageRoute, ReservationRecord } from '../types';
 
 interface LocationsPageProps {
+  language: Language;
   selectedBranch: BranchId;
   onSelectBranch: (branch: BranchId) => void;
   onNavigate: (page: PageRoute, options?: { branch?: BranchId }) => void;
@@ -11,18 +13,20 @@ interface LocationsPageProps {
 }
 
 export const LocationsPage: React.FC<LocationsPageProps> = ({
+  language,
   selectedBranch,
   onSelectBranch,
   onNavigate,
   onCreateReservation,
 }) => {
+  const t = TRANSLATIONS[language];
   const [branchId, setBranchId] = useState<BranchId>(selectedBranch);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [date, setDate] = useState('');
   const [time, setTime] = useState('19:00');
   const [guests, setGuests] = useState(4);
-  const [occasion, setOccasion] = useState('Family / Friends Dinner');
+  const [occasion, setOccasion] = useState(t.locationsPage.occasions[0]);
   const [notes, setNotes] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmedReservation, setConfirmedReservation] = useState<ReservationRecord | null>(null);
@@ -38,7 +42,7 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
     e.preventDefault();
     setErrorMsg('');
     if (!name.trim() || !phone.trim() || !date) {
-      setErrorMsg('Please enter your name, phone number, and preferred date.');
+      setErrorMsg(t.locationsPage.formError);
       return;
     }
     const created = onCreateReservation({
@@ -63,13 +67,13 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
       <section className="bg-espresso-brown text-warm-cream py-16 border-b border-bronze/25">
         <div className="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xs">
           <span className="font-body text-label-md text-soft-blush uppercase tracking-widest">
-            Locations &amp; Contact
+            {t.locationsPage.eyebrow}
           </span>
           <h1 className="font-headline text-display-md text-warm-white">
-            YOUR TABLE IS WAITING IN DAR ES SALAAM.
+            {t.locationsPage.title}
           </h1>
           <p className="font-body text-body-lg text-warm-cream/85 max-w-2xl">
-            Visit either of our Dar es Salaam branches for dine-in platters, quick pickup, or neighbourhood delivery.
+            {t.locationsPage.subtitle}
           </p>
         </div>
       </section>
@@ -77,109 +81,122 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
       {/* Branch Cards */}
       <section className="py-section max-w-7xl mx-auto px-gutter-lg">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl">
-          {BRANCHES.map((branch) => (
-            <article
-              key={branch.id}
-              className="border border-light-outline-variant bg-light-surface-container-lowest rounded-sm overflow-hidden flex flex-col justify-between"
-            >
-              <div>
-                <div className="aspect-[16/10] overflow-hidden">
-                  <ResilientImage
-                    src={branch.image}
-                    alt={branch.title}
-                    className="w-full h-full object-cover"
-                  />
+          {BRANCHES.map((branch) => {
+            const branchCopy = t.branches[branch.id];
+            return (
+              <article
+                key={branch.id}
+                className="border border-light-outline-variant bg-light-surface-container-lowest rounded-sm overflow-hidden flex flex-col justify-between"
+              >
+                <div>
+                  <div className="aspect-[16/10] overflow-hidden">
+                    <ResilientImage
+                      src={branch.image}
+                      alt={branch.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-gutter-lg flex flex-col gap-gutter-md">
+                    <div>
+                      <span className="font-body text-label-md text-light-primary uppercase tracking-widest">
+                        {branchCopy.locationNumber}
+                      </span>
+                      <h2 className="font-headline text-headline-md text-light-on-surface mt-1">
+                        {branch.title}
+                      </h2>
+                      <p className="font-body text-body-md text-light-on-surface-variant">
+                        {branchCopy.area}
+                      </p>
+                    </div>
+
+                    <div className="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-2 text-body-sm text-light-on-surface-variant">
+                      <p>
+                        <strong className="text-light-on-surface">
+                          {t.home.addressLabel}
+                        </strong>{' '}
+                        {branch.address}
+                      </p>
+                      <p>
+                        <strong className="text-light-on-surface">
+                          {t.home.hoursLabel}
+                        </strong>{' '}
+                        {branchCopy.hours}
+                      </p>
+                      <p>
+                        <strong className="text-light-on-surface">
+                          {t.home.whatsappLabel}
+                        </strong>{' '}
+                        {branch.whatsappDisplay}
+                      </p>
+                      <p>
+                        <strong className="text-light-on-surface">
+                          {t.locationsPage.emailLabel}
+                        </strong>{' '}
+                        {branch.email}
+                      </p>
+                      <p className="font-mono text-mono-sm text-light-outline">
+                        {t.locationsPage.coordinatesLabel} {branch.coordinatesLabel}
+                      </p>
+                    </div>
+
+                    <ul className="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-1.5 text-body-sm text-light-on-surface-variant">
+                      {branchCopy.highlights.map((hl) => (
+                        <li key={hl} className="flex items-start gap-2">
+                          <span className="text-light-primary font-bold">·</span>
+                          <span>{hl}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-                <div className="p-gutter-lg flex flex-col gap-gutter-md">
-                  <div>
-                    <span className="font-body text-label-md text-light-primary uppercase tracking-widest">
-                      {branch.locationNumber}
+
+                <footer className="px-gutter-lg pb-gutter-lg flex flex-wrap gap-gutter-sm">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectBranch(branch.id);
+                      onNavigate('order', { branch: branch.id });
+                    }}
+                    className="inline-flex items-center gap-gutter-xs px-5 py-2.5 rounded-sm bg-light-primary text-light-on-primary hover:bg-terracotta transition-colors cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                      chat
                     </span>
-                    <h2 className="font-headline text-headline-md text-light-on-surface mt-1">
-                      {branch.title}
-                    </h2>
-                    <p className="font-body text-body-md text-light-on-surface-variant">
-                      {branch.area}
-                    </p>
-                  </div>
+                    <span className="font-body text-label-lg">
+                      {t.locationsPage.orderForBranch} {branch.shortName}
+                    </span>
+                  </button>
 
-                  <div className="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-2 text-body-sm text-light-on-surface-variant">
-                    <p>
-                      <strong className="text-light-on-surface">Address:</strong>{' '}
-                      {branch.address}
-                    </p>
-                    <p>
-                      <strong className="text-light-on-surface">Hours:</strong>{' '}
-                      {branch.hours}
-                    </p>
-                    <p>
-                      <strong className="text-light-on-surface">WhatsApp:</strong>{' '}
-                      {branch.whatsappDisplay}
-                    </p>
-                    <p>
-                      <strong className="text-light-on-surface">Email:</strong>{' '}
-                      {branch.email}
-                    </p>
-                    <p className="font-mono text-mono-sm text-light-outline">
-                      Coordinates: {branch.coordinatesLabel}
-                    </p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyAddress(branch.id, branch.address)}
+                    className="inline-flex items-center gap-gutter-xs px-5 py-2.5 rounded-sm border border-light-outline text-light-on-surface hover:bg-light-surface-container transition-colors cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                      content_copy
+                    </span>
+                    <span className="font-body text-label-lg">
+                      {copiedId === branch.id
+                        ? t.common.addressCopied
+                        : t.common.copyAddress}
+                    </span>
+                  </button>
 
-                  <ul className="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-1.5 text-body-sm text-light-on-surface-variant">
-                    {branch.highlights.map((hl) => (
-                      <li key={hl} className="flex items-start gap-2">
-                        <span className="text-light-primary font-bold">·</span>
-                        <span>{hl}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              <footer className="px-gutter-lg pb-gutter-lg flex flex-wrap gap-gutter-sm">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSelectBranch(branch.id);
-                    onNavigate('order', { branch: branch.id });
-                  }}
-                  className="inline-flex items-center gap-gutter-xs px-5 py-2.5 rounded-sm bg-light-primary text-light-on-primary hover:bg-terracotta transition-colors cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                    chat
-                  </span>
-                  <span className="font-body text-label-lg">
-                    Order for {branch.shortName}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleCopyAddress(branch.id, branch.address)}
-                  className="inline-flex items-center gap-gutter-xs px-5 py-2.5 rounded-sm border border-light-outline text-light-on-surface hover:bg-light-surface-container transition-colors cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                    content_copy
-                  </span>
-                  <span className="font-body text-label-lg">
-                    {copiedId === branch.id ? 'Address Copied' : 'Copy Address'}
-                  </span>
-                </button>
-
-                <a
-                  href={`https://maps.google.com/?q=${branch.mapQuery}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-gutter-xs px-5 py-2.5 rounded-sm border border-light-outline text-light-on-surface hover:bg-light-surface-container transition-colors"
-                >
-                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                    directions
-                  </span>
-                  <span className="font-body text-label-lg">Open Maps</span>
-                </a>
-              </footer>
-            </article>
-          ))}
+                  <a
+                    href={`https://maps.google.com/?q=${branch.mapQuery}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-gutter-xs px-5 py-2.5 rounded-sm border border-light-outline text-light-on-surface hover:bg-light-surface-container transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                      directions
+                    </span>
+                    <span className="font-body text-label-lg">{t.common.openMaps}</span>
+                  </a>
+                </footer>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -191,13 +208,13 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
         <div className="max-w-4xl mx-auto px-gutter-lg">
           <div className="flex flex-col gap-gutter-xs mb-gutter-xl">
             <span className="font-body text-label-md text-light-primary uppercase tracking-widest">
-              Reserve or Inquire
+              {t.locationsPage.reserveEyebrow}
             </span>
             <h2 className="font-headline text-display-md text-light-on-surface">
-              BOOK A GROUP TABLE OR EVENT PLATTER.
+              {t.locationsPage.reserveTitle}
             </h2>
             <p className="font-body text-body-md text-light-on-surface-variant">
-              Planning a birthday dinner, office team lunch, or family celebration? Reserve your table below or message +255 685 919 313 directly on WhatsApp.
+              {t.locationsPage.reserveSubtitle}
             </p>
           </div>
 
@@ -208,36 +225,53 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                   check_circle
                 </span>
                 <h3 className="font-headline text-headline-md text-light-on-surface">
-                  Table Request Received
+                  {t.locationsPage.receivedTitle}
                 </h3>
               </div>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                Thank you, <strong className="text-light-on-surface">{confirmedReservation.name}</strong>. Your reservation request for{' '}
-                <strong className="text-light-on-surface">{confirmedReservation.guests} guests</strong> at{' '}
-                <strong className="text-light-on-surface">
-                  {confirmedReservation.branchId === 'mlimani' ? 'Kisinia Mlimani' : 'Kisinia Goba'}
-                </strong>{' '}
-                on {confirmedReservation.date} at {confirmedReservation.time} has been logged (Ref: {confirmedReservation.id}).
+                {language === 'sw' ? (
+                  <>
+                    Asante, <strong className="text-light-on-surface">{confirmedReservation.name}</strong>. Ombi lako la meza ya{' '}
+                    <strong className="text-light-on-surface">wageni {confirmedReservation.guests}</strong> katika{' '}
+                    <strong className="text-light-on-surface">
+                      {confirmedReservation.branchId === 'mlimani' ? 'Kisinia Mlimani' : 'Kisinia Goba'}
+                    </strong>{' '}
+                    tarehe {confirmedReservation.date} saa {confirmedReservation.time} limehifadhiwa (Namba: {confirmedReservation.id}).
+                  </>
+                ) : (
+                  <>
+                    Thank you, <strong className="text-light-on-surface">{confirmedReservation.name}</strong>. Your reservation request for{' '}
+                    <strong className="text-light-on-surface">{confirmedReservation.guests} guests</strong> at{' '}
+                    <strong className="text-light-on-surface">
+                      {confirmedReservation.branchId === 'mlimani' ? 'Kisinia Mlimani' : 'Kisinia Goba'}
+                    </strong>{' '}
+                    on {confirmedReservation.date} at {confirmedReservation.time} has been logged (Ref: {confirmedReservation.id}).
+                  </>
+                )}
               </p>
               <div className="flex flex-wrap gap-gutter-sm pt-2">
                 <a
                   href={`https://wa.me/255685919313?text=${encodeURIComponent(
-                    `Hello Kisinia! I submitted table request ${confirmedReservation.id} for ${confirmedReservation.guests} guests at ${
-                      confirmedReservation.branchId === 'mlimani' ? 'Mlimani' : 'Goba'
-                    } on ${confirmedReservation.date} at ${confirmedReservation.time}.`
+                    language === 'sw'
+                      ? `Habari Kisinia! Nimetuma ombi la meza ${confirmedReservation.id} kwa wageni ${confirmedReservation.guests} katika tawi la ${
+                          confirmedReservation.branchId === 'mlimani' ? 'Mlimani' : 'Goba'
+                        } tarehe ${confirmedReservation.date} saa ${confirmedReservation.time}.`
+                      : `Hello Kisinia! I submitted table request ${confirmedReservation.id} for ${confirmedReservation.guests} guests at ${
+                          confirmedReservation.branchId === 'mlimani' ? 'Mlimani' : 'Goba'
+                        } on ${confirmedReservation.date} at ${confirmedReservation.time}.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-5 py-2.5 rounded-sm bg-light-primary text-light-on-primary hover:bg-terracotta text-label-lg"
                 >
-                  CONFIRM VIA WHATSAPP
+                  {t.locationsPage.confirmViaWhatsapp}
                 </a>
                 <button
                   type="button"
                   onClick={() => setConfirmedReservation(null)}
                   className="px-5 py-2.5 rounded-sm border border-light-outline text-light-on-surface hover:bg-light-surface-container text-label-lg cursor-pointer"
                 >
-                  SUBMIT ANOTHER REQUEST
+                  {t.locationsPage.submitAnother}
                 </button>
               </div>
             </div>
@@ -257,7 +291,9 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-label-md text-light-on-surface">Branch</span>
+                  <span className="text-label-md text-light-on-surface">
+                    {t.locationsPage.branchLabel}
+                  </span>
                   <select
                     value={branchId}
                     onChange={(e) => setBranchId(e.target.value as BranchId)}
@@ -269,7 +305,9 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-label-md text-light-on-surface">Party Size</span>
+                  <span className="text-label-md text-light-on-surface">
+                    {t.locationsPage.partySizeLabel}
+                  </span>
                   <input
                     type="number"
                     min={1}
@@ -283,19 +321,23 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-label-md text-light-on-surface">Full Name *</span>
+                  <span className="text-label-md text-light-on-surface">
+                    {t.locationsPage.fullNameLabel}
+                  </span>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Asha Mwangi"
+                    placeholder={t.locationsPage.fullNamePlaceholder}
                     className="rounded-sm border border-light-outline-variant bg-light-background px-3 py-2.5 text-body-md text-light-on-surface"
                   />
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-label-md text-light-on-surface">Phone / WhatsApp *</span>
+                  <span className="text-label-md text-light-on-surface">
+                    {t.locationsPage.phoneLabel}
+                  </span>
                   <input
                     type="tel"
                     required
@@ -309,7 +351,9 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-label-md text-light-on-surface">Preferred Date *</span>
+                  <span className="text-label-md text-light-on-surface">
+                    {t.locationsPage.dateLabel}
+                  </span>
                   <input
                     type="date"
                     required
@@ -320,7 +364,9 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-label-md text-light-on-surface">Preferred Time</span>
+                  <span className="text-label-md text-light-on-surface">
+                    {t.locationsPage.timeLabel}
+                  </span>
                   <input
                     type="time"
                     value={time}
@@ -330,27 +376,32 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-label-md text-light-on-surface">Occasion</span>
+                  <span className="text-label-md text-light-on-surface">
+                    {t.locationsPage.occasionLabel}
+                  </span>
                   <select
                     value={occasion}
                     onChange={(e) => setOccasion(e.target.value)}
                     className="rounded-sm border border-light-outline-variant bg-light-background px-3 py-2.5 text-body-md text-light-on-surface"
                   >
-                    <option>Family / Friends Dinner</option>
-                    <option>Birthday Celebration</option>
-                    <option>Corporate / Team Lunch</option>
-                    <option>Weekend Platter Night</option>
+                    {t.locationsPage.occasions.map((occ) => (
+                      <option key={occ} value={occ}>
+                        {occ}
+                      </option>
+                    ))}
                   </select>
                 </label>
               </div>
 
               <label className="flex flex-col gap-1.5">
-                <span className="text-label-md text-light-on-surface">Seating or Platter Notes</span>
+                <span className="text-label-md text-light-on-surface">
+                  {t.locationsPage.notesLabel}
+                </span>
                 <textarea
                   rows={3}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Courtyard seating, pre-ordered platters, allergies..."
+                  placeholder={t.locationsPage.notesPlaceholder}
                   className="rounded-sm border border-light-outline-variant bg-light-background px-3 py-2.5 text-body-md text-light-on-surface"
                 />
               </label>
@@ -359,7 +410,7 @@ export const LocationsPage: React.FC<LocationsPageProps> = ({
                 type="submit"
                 className="w-full sm:w-auto self-start px-7 py-3 rounded-sm bg-light-primary text-light-on-primary hover:bg-terracotta transition-colors font-body text-label-lg cursor-pointer"
               >
-                REQUEST RESERVATION
+                {t.locationsPage.submitReservation}
               </button>
             </form>
           )}

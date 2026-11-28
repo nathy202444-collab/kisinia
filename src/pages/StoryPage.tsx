@@ -1,30 +1,16 @@
 import React from 'react';
 import { ResilientImage } from '../components/ResilientImage';
 import { KISINIA_IMAGES } from '../data/kisiniaData';
+import { Language, TRANSLATIONS } from '../i18n/translations';
 import { PageRoute } from '../types';
 
 interface StoryPageProps {
+  language: Language;
   onNavigate: (page: PageRoute) => void;
 }
 
-export const StoryPage: React.FC<StoryPageProps> = ({ onNavigate }) => {
-  const pillars = [
-    {
-      index: '01.',
-      title: 'The Shared Platter Tradition',
-      copy: 'In Tanzania, the word kisinia speaks to abundance placed at the centre of the table. Rather than dividing dinner into isolated plates, we build generous trays meant for reaching across, passing warm flatbread, and lingering together.',
-    },
-    {
-      index: '02.',
-      title: 'Hardwood Fire & Coastal Spice',
-      copy: 'Our grill masters start with slow-marinated local cuts seared over seasoned hardwood charcoal, paired with rice steamed in whole cardamom, cinnamon, and caramelized shallots.',
-    },
-    {
-      index: '03.',
-      title: 'Two Neighbourhood Homes in Dar',
-      copy: 'From busy midday lunches near Mlimani City to open-air evening gatherings at Goba Dangote, both kitchens share one commitment: warm service, generous portions, and honest flavour.',
-    },
-  ];
+export const StoryPage: React.FC<StoryPageProps> = ({ language, onNavigate }) => {
+  const t = TRANSLATIONS[language];
 
   return (
     <div className="bg-light-background">
@@ -33,13 +19,13 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onNavigate }) => {
         <div className="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
           <div className="lg:col-span-6 flex flex-col gap-gutter-md">
             <span className="font-body text-label-md text-soft-blush uppercase tracking-widest">
-              Our Story · Dar es Salaam
+              {t.storyPage.eyebrow}
             </span>
             <h1 className="font-headline text-display-lg text-warm-white text-balance">
-              OUR LOVE FOR GOOD FOOD BRINGS US TOGETHER.
+              {t.storyPage.title}
             </h1>
             <p className="font-body text-body-lg text-warm-cream/90 text-pretty">
-              Kisinia began with a straightforward belief: great Tanzanian hospitality happens around one generous table where everyone eats well and nobody rushes home.
+              {t.storyPage.subtitle}
             </p>
           </div>
           <div className="lg:col-span-6">
@@ -59,15 +45,15 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onNavigate }) => {
         <div className="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
           <div className="max-w-2xl">
             <span className="font-body text-label-md text-light-primary uppercase tracking-widest">
-              What Defines Kisinia
+              {t.storyPage.pillarsEyebrow}
             </span>
             <h2 className="font-headline text-display-md text-light-on-surface mt-2">
-              CRAFTED FOR CONVERSATION AND SECOND HELPINGS.
+              {t.storyPage.pillarsTitle}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl">
-            {pillars.map((pillar) => (
+            {t.storyPage.pillars.map((pillar) => (
               <article
                 key={pillar.index}
                 className="border-t border-light-outline-variant pt-gutter-lg flex flex-col gap-gutter-sm"
@@ -104,13 +90,13 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onNavigate }) => {
 
         <div className="lg:col-span-5 flex flex-col gap-gutter-md">
           <span className="font-body text-label-md text-light-primary uppercase tracking-widest">
-            From Fire to Table
+            {t.storyPage.craftEyebrow}
           </span>
           <h2 className="font-headline text-display-md text-light-on-background">
-            HONEST INGREDIENTS. UNHURRIED HOSPITALITY.
+            {t.storyPage.craftTitle}
           </h2>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Every morning our prep teams press fresh passion fruit and tamarind, chop crisp tomatoes and red onions for kachumbari, and stoke the charcoal pits well before lunch service. Whether you dine in with ten friends or order a platter home for Friday night, the care stays identical.
+            {t.storyPage.craftBody}
           </p>
           <div className="flex flex-wrap gap-gutter-md pt-gutter-sm">
             <button
@@ -118,14 +104,14 @@ export const StoryPage: React.FC<StoryPageProps> = ({ onNavigate }) => {
               onClick={() => onNavigate('menu')}
               className="px-6 py-3 rounded-sm bg-light-primary text-light-on-primary hover:bg-terracotta text-label-lg cursor-pointer transition-colors"
             >
-              EXPLORE THE MENU
+              {t.common.exploreMenu}
             </button>
             <button
               type="button"
               onClick={() => onNavigate('locations')}
               className="px-6 py-3 rounded-sm border border-light-outline text-light-on-surface hover:bg-light-surface-container text-label-lg cursor-pointer transition-colors"
             >
-              VISIT OUR BRANCHES
+              {t.storyPage.visitBranches}
             </button>
           </div>
         </div>
